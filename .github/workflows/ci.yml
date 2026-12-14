@@ -102,7 +102,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: koki-develop/claude-renovate-review@acc32a351ca125c100529d9bc3375ce43b73c2ad # v1.3.2
+      - uses: koki-develop/claude-renovate-review@b5bfae0235363f4be029763eb47b71b41c546913 # v1.3.3
         id: review
         with:
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
