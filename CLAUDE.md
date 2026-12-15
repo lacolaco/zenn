@@ -74,7 +74,7 @@ Options:
 - **Frontmatter**: Topics converted to lowercase, Asia/Tokyo timezone for `published_at`
 - **Embed blocks**: Stackblitz URLs → `@[stackblitz](URL)` format
 - **Metadata extraction**: Custom `icon`, `createdAtOverride`, `type` fields
-- **Filter**: Only published articles whose publish time has passed are synced. This repository is public, so a future-dated article must not appear here early. When the CMS sends `cms_publish` (including when a scheduled time passes), `.github/workflows/sync-on-cms-publish.yml` dispatches `notion-sync-zenn` with `mode: all` to blog-contents to pick it up.
+- **Filter**: Only published articles whose publish time has passed are synced. This repository is public, so a future-dated article must not appear here early. When the CMS sends `cms_publish` (including when a scheduled time passes), `.github/workflows/sync-on-cms-publish.yml` dispatches `notion-sync-zenn` to blog-contents, whose CI sync always runs in full mode, to pick it up.
 
 **Image Handling**:
 - Images downloaded with deterministic hash-based filenames

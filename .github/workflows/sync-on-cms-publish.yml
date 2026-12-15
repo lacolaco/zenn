@@ -2,7 +2,7 @@ name: sync-on-cms-publish
 
 # CMS が記事の公開・取り下げ・訳文の完成と、予約した公開時刻の到来を通知するイベント。
 # このリポジトリは公開リポジトリなので、blog-contents の sync-zenn は公開日時が未来の記事を書かない。
-# 時刻を過ぎた記事を拾うため、全件モード (mode: all) で sync-zenn を起動する。
+# 時刻を過ぎた記事をここへ届けるため、そのときに sync-zenn を起動する (CI の sync-zenn は常に全件で同期する)。
 
 on:
   repository_dispatch:
@@ -29,7 +29,7 @@ jobs:
           owner: lacolaco
           repositories: blog-contents
 
-      - name: Dispatch full sync workflow in blog-contents
+      - name: Dispatch sync workflow in blog-contents
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ steps.app-token.outputs.token }}
@@ -38,5 +38,4 @@ jobs:
               owner: 'lacolaco',
               repo: 'blog-contents',
               event_type: 'notion-sync-zenn',
-              client_payload: { mode: 'all' },
             });
