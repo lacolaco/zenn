@@ -139,20 +139,27 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-      issues: read
-      id-token: write
     steps:
+      # レビューは gh pr diff で行う。作業ツリーはベース側にして、PR が変えた .claude/ や CLAUDE.md を読み込ませない
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 1
+          persist-credentials: false
+
+      # claude-code-action はワークフローファイルが main と同一でないとレビューを止め、ci.yml を変える PR が通らないため、CLI を直接呼ぶ
+      - name: Install Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash -s 2.1.334
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Review code with Claude
         id: review
-        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
-        with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          allowed_bots: 'lacolaco-actions-worker[bot]'
-          prompt: |
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PROMPT: |
             このPRのコード変更をレビューしてください。
             `gh pr diff ${{ github.event.pull_request.number }}` でdiffを取得し、コードファイルの変更のみを対象にレビューを行ってください。
             コンテンツ変更（articles/**, images/**, notion-sync.manifest.json）が含まれる場合がありますが、レビュー対象外です。
@@ -170,9 +177,17 @@ jobs:
             - このPRで修正可能な問題があれば、重大度を問わず issues に含め、approved: false とする
             - このPRのスコープ外の問題（既存コードの技術的負債等）は issues に含めない
             summary にレビューの要約、issues 配列に具体的な指摘を入れてください。
-          claude_args: >-
-            --allowed-tools "Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
-            --json-schema '{"type":"object","properties":{"approved":{"type":"boolean"},"summary":{"type":"string"},"issues":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"description":{"type":"string"}},"required":["file","description"]}}},"required":["approved","summary","issues"]}'
+        run: |
+          SCHEMA='{"type":"object","properties":{"approved":{"type":"boolean"},"summary":{"type":"string"},"issues":{"type":"array","items":{"type":"object","properties":{"file":{"type":"string"},"description":{"type":"string"}},"required":["file","description"]}}},"required":["approved","summary","issues"]}'
+          OUT="$RUNNER_TEMP/review.json"
+          STATUS=0
+          claude -p "$PROMPT" --output-format json \
+            --allowed-tools "Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep" \
+            --json-schema "$SCHEMA" > "$OUT" || STATUS=$?
+          # 失敗したときのエラー本文をログに残す
+          jq '{is_error, result, total_cost_usd}' "$OUT"
+          echo "structured_output=$(jq -c '.structured_output // empty' "$OUT")" >> "$GITHUB_OUTPUT"
+          exit "$STATUS"
 
       - name: Gate
         id: gate
