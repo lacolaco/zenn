@@ -16,7 +16,7 @@ name: CI
 #   - code-review:     code_changed && (author != renovate[bot] or non-renovateコミットあり)
 #
 # 自動マージ条件:
-#   ok成功 かつ (renovate-review成功 or (content_changed かつ code-review未実行))
+#   ok成功 かつ (renovate-review成功 or (author != renovate[bot] かつ content_changed かつ code-review未実行))
 #
 # 記事の文面は blog-contents の CMS が公開時にレビューする。ここではレビューしない
 #
@@ -233,7 +233,11 @@ jobs:
       needs.ok.result == 'success' &&
       (
         needs.renovate-review.result == 'success' ||
-        (needs.classify.outputs.content_changed == 'true' && needs.code-review.result == 'skipped')
+        (
+          github.event.pull_request.user.login != 'renovate[bot]' &&
+          needs.classify.outputs.content_changed == 'true' &&
+          needs.code-review.result == 'skipped'
+        )
       )
     runs-on: ubuntu-latest
     permissions:
