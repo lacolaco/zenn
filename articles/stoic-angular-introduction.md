@@ -1,6 +1,6 @@
 ---
 title: 'AIに書かせるAngularのためのLintルール stoic-angular'
-published_at: '2026-12-18 00:15'
+published_at: '2026-12-18 00:19'
 topics:
   - 'angular'
   - 'ai'
@@ -42,7 +42,7 @@ https://book.mynavi.jp/ec/products/detail/id=147499
 
 https://www.youtube.com/watch?v=OhZtZJnkKDI
 
-`max-function-lines`なんかはまさに本書の「5行ルール」に対応するものだ。お気に入りは`call-or-pass`で、これはひとつのスコープの中であるオブジェクトがメソッドのレシーバになりながら別の関数の引数にもなるという書き方を禁止するものだ。
+`max-function-lines`なんかはまさに「5行ルール」に対応するものだ。お気に入りは`call-or-pass`で、これはひとつのスコープの中であるオブジェクトがメソッドのレシーバになりながら別の関数の引数にもなるという書き方を禁止するものだ。
 
 ```typescript
 // Incorrect
