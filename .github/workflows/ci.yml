@@ -161,7 +161,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      # レビューは gh pr diff で行う。作業ツリーはベース側にして、PR が変えた .claude/ や CLAUDE.md を読み込ませない
+      # レビューは gh pr diff で行う。作業ツリーはベース側にして、PR が変えた .claude/ や AGENTS.md を読み込ませない
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -191,7 +191,7 @@ jobs:
             - パフォーマンスの考慮事項
             - セキュリティの懸念
 
-            リポジトリのCLAUDE.mdを参照し、スタイルや慣例に従ってください。
+            リポジトリのAGENTS.mdを参照し、スタイルや慣例に従ってください。
 
             結果をJSONで返してください。
             - issues が空（このPRで修正すべき問題がない）の場合のみ approved: true
