@@ -1,0 +1,68 @@
+name: cms-sync
+
+# CMS で記事を公開・更新・取り下げたときと、予約した公開時刻が来たときに、CMS がこのイベントを送る。
+# CMS の Content API が返す Zenn の記事と画像を articles/ と images/ に書き、変わっていれば PR を作る。
+# PR は記事と画像と cms-sync.manifest.json だけを変えるので、ci.yml の auto-merge がマージする。
+# このリポジトリは公開リポジトリなので、Content API は公開日時が未来の記事を返さない。
+
+on:
+  repository_dispatch:
+    types: [cms_publish]
+  workflow_dispatch:
+
+concurrency:
+  group: cms-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check the CMS service token
+        env:
+          CMS_ACCESS_CLIENT_ID: ${{ secrets.CMS_ACCESS_CLIENT_ID }}
+          CMS_ACCESS_CLIENT_SECRET: ${{ secrets.CMS_ACCESS_CLIENT_SECRET }}
+        run: |
+          if [[ -z "$CMS_ACCESS_CLIENT_ID" || -z "$CMS_ACCESS_CLIENT_SECRET" ]]; then
+            echo "::error::Repository secrets CMS_ACCESS_CLIENT_ID and CMS_ACCESS_CLIENT_SECRET (the Cloudflare Access service token for cms.lacolaco.dev) are not set."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Write CMS articles
+        run: pnpm cms:sync
+        env:
+          CMS_ACCESS_CLIENT_ID: ${{ secrets.CMS_ACCESS_CLIENT_ID }}
+          CMS_ACCESS_CLIENT_SECRET: ${{ secrets.CMS_ACCESS_CLIENT_SECRET }}
+
+      - name: Generate App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.WORKER_APP_ID }}
+          private-key: ${{ secrets.WORKER_APP_PRIVATE_KEY }}
+
+      # App のトークンで作った PR は ci.yml を起動する。GITHUB_TOKEN の PR では起動しない
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          commit-message: 'content: CMS の公開内容を反映する'
+          branch: cms-sync
+          delete-branch: true
+          title: 'content: CMS の公開内容を反映する'
+          body: 'CMS の公開済みの Zenn の記事 (Content API) を articles/ と images/ に反映する。cms-sync ワークフローが作成した。'
