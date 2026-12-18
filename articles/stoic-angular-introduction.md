@@ -91,7 +91,7 @@ Angularフレームワークの使い方に関してのルールは以下のも�
 
 ### Signal Forms強制
 
-これは汎用性があると思うのでおすすめしたい。「Signal Formsを使え」と指示するより、それしか使えない状況を作ったほうが実効性がある。`no-legacy-forms`ルールでは、@angular/formsからのインポートを禁止する。エラーメッセージでSignal Formsを使えと誘導するので、何も言わなくてもうっかり古いフォームAPIを使おうとしたAIは軌道修正される。実装も簡単なので自作するといいと思う。
+これは汎用性があると思うのでおすすめしたい。「Signal Formsを使え」と指示するより、それしか使えない状況を作ったほうが実効性がある。`no-legacy-forms`ルールでは、`@angular/forms`からのインポートを禁止する。エラーメッセージでSignal Formsを使えと誘導するので、何も言わなくてもうっかり古いフォームAPIを使おうとしたAIは軌道修正される。実装も簡単なので自作するといいと思う。
 
 https://github.com/lacolaco/stoic-angular/blob/main/src/rules/angular/no-legacy-forms.ts
 
@@ -99,7 +99,7 @@ https://github.com/lacolaco/stoic-angular/blob/main/src/rules/angular/no-legacy-
 
 状態管理をSignalに寄せるために、いろいろなルールを組み合わせている。`no-change-hooks`は、`ngOnChanges`と`ngDoCheck`を禁止する。Inputの変化で何かしたければ`computed`なり`effect`なりを使えということになる。これは前提としてAngular ESLintの`@angular-eslint/prefer-signals`ルールを組み合わせることが肝要。`@Input()`を残すとsetter/getterを使う道が残ってしまう。
 
-Signalと直接関係しないが、readonly-framework-fieldルールも便利で、Angularが提供する関数で初期化されるフィールドはreadonlyが強制される。`input()`や`inject()`で初期化するフィールドにちゃんとreadonly付けてるかどうか気にする必要がなくなるのでおすすめ。
+Signalと直接関係しないが、`readonly-framework-field`ルールも便利で、Angularが提供する関数で初期化されるフィールドは`readonly`が強制される。`input()`や`inject()`で初期化するフィールドにちゃんと`readonly`付けてるかどうか気にする必要がなくなるのでおすすめ。
 
 ### Angular宣言クラスの`public`強制
 
@@ -111,7 +111,7 @@ https://github.com/lacolaco/stoic-angular/blob/main/docs/rules/no-declarable-hid
 
 ### 自作パイプ禁止
 
-これはまだ実験段階ではあるが、computedで文字列を作るのとカスタムパイプを使うのに機能的な差がほとんどないので、`no-custom-pipe`ルールで選択肢を奪っている。パイプは組み込みのものしか使えない。
+これはまだ実験段階ではあるが、`computed`で文字列を作るのとカスタムパイプを使うのに機能的な差がほとんどないので、`no-custom-pipe`ルールで選択肢を奪っている。パイプは組み込みのものしか使えない。
 
 ## CSS用ルール
 
