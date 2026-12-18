@@ -160,4 +160,18 @@ describe('syncArticles', () => {
       /Image download failed: GET https:\/\/media\.example\/gone\.png returned 404/,
     );
   });
+
+  it('can rerun after a run that failed midway', async () => {
+    const root = await repo({});
+    await assert.rejects(
+      syncArticles({ rootDir: root, articles: [article('a', ['back.png'])], fetch: serve({}) }),
+      /Image download failed/,
+    );
+    const result = await syncArticles({
+      rootDir: root,
+      articles: [article('a', ['back.png'])],
+      fetch: serve({ 'https://media.example/back.png': PNG }),
+    });
+    assert.deepEqual(result.downloaded, ['images/a/back.png']);
+  });
 });

@@ -110,6 +110,10 @@ export async function syncArticles({
     }
   }
 
+  // Claim every file this run may write before writing any, so a run that fails midway can be rerun.
+  const claimed: Manifest = { files: [...new Set([...owned, ...desiredPaths])].sort() };
+  await writeFile(path.join(rootDir, MANIFEST_PATH), JSON.stringify(claimed, null, 2) + '\n');
+
   for (const [file, content] of desired.articles) {
     await mkdir(path.dirname(path.join(rootDir, file)), { recursive: true });
     await writeFile(path.join(rootDir, file), content);
