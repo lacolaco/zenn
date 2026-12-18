@@ -147,7 +147,9 @@ describe('syncArticles', () => {
 
     const resized = path.join(root, 'images/a/big.png');
     assert.ok((await stat(resized)).size <= MAX_SIZE_BYTES);
-    assert.ok((await sharp(resized).metadata()).width < width);
+    // sharp declares Metadata.width as number, and tsc checks this annotation.
+    const resizedWidth: number = (await sharp(resized).metadata()).width;
+    assert.ok(resizedWidth < width);
     assert.equal(await read(root, 'images/a/f00d.png'), 'small image');
   });
 
