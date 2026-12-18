@@ -78,7 +78,7 @@ Before executing changes, investigate full impact scope across 3 axes:
 Investigation checklist:
 - Use Grep to find all references to old/new names
 - Check CI/CD workflows for hardcoded values
-- Verify documentation (AGENTS.md, README, etc.)
+- Verify documentation (CLAUDE.md, README, etc.)
 - Check type definitions and configuration files
 - Identify obsolete files for deletion
 
