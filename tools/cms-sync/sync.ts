@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { ZennArticle } from './client.ts';
 import { resizeIfOversized } from './resize.ts';
@@ -126,12 +126,18 @@ export async function syncArticles({
     const response = await fetchImpl(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (response.status !== 200) throw new Error(`Image download failed: GET ${url} returned ${response.status}`);
     await mkdir(path.dirname(target), { recursive: true });
-    await writeFile(target, Buffer.from(await response.arrayBuffer()));
+    // Write under a temporary name and rename, so an interrupted run never leaves a truncated image
+    // that a rerun would skip as already downloaded.
+    // The prefix keeps the extension, which the resize step reads.
+    const partial = path.join(path.dirname(target), `.partial-${path.basename(target)}`);
+    await writeFile(partial, Buffer.from(await response.arrayBuffer()));
     try {
-      await resizeIfOversized(target);
+      await resizeIfOversized(partial);
     } catch (error) {
+      // Same as the former Notion sync: an image that cannot be shrunk is published at its original size.
       console.warn(`[image-resize] failed for ${target}, continuing:`, error);
     }
+    await rename(partial, target);
     downloaded.push(file);
   }
 
