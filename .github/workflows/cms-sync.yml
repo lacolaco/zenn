@@ -66,3 +66,8 @@ jobs:
           delete-branch: true
           title: 'content: CMS の公開内容を反映する'
           body: 'CMS の公開済みの Zenn の記事 (Content API) を articles/ と images/ に反映する。cms-sync ワークフローが作成した。'
+          add-paths: |
+            articles/**
+            images/**
+            cms-sync.manifest.json
+            notion-sync.manifest.json
