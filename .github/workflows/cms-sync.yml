@@ -69,5 +69,4 @@ jobs:
           add-paths: |
             articles/**
             images/**
-            cms-sync.manifest.json
-            notion-sync.manifest.json
+            :(glob)*.manifest.json
