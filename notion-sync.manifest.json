@@ -285,7 +285,7 @@
     "filePath": "articles/angular-ai-harness-recipe.md"
   },
   "4363521b-014a-80de-8498-ed5d0f1e04fd": {
-    "lastModified": "2026-12-15T23:05:00.000Z",
+    "lastModified": "2026-12-21T15:18:00.000Z",
     "filePath": "articles/angular-signal-forms-segmented-control.md",
     "imagePaths": [
       "images/angular-signal-forms-segmented-control/segmented-theme.b51b51ee2fcdb615.png"
@@ -294,5 +294,19 @@
   "4393521b-014a-80b3-8936-d76f82abeb03": {
     "lastModified": "2026-12-18T00:20:00.000Z",
     "filePath": "articles/stoic-angular-introduction.md"
+  },
+  "43d3521b-014a-80a9-9cef-c8cb22734514": {
+    "lastModified": "2026-12-21T15:18:00.000Z",
+    "filePath": "articles/angular-a2ui-introduction.md",
+    "imagePaths": [
+      "images/angular-a2ui-introduction/a2ui-01-desk.5c752e9a3c7d656e.png",
+      "images/angular-a2ui-introduction/a2ui-03-panel.65e3bb2fb285c616.png",
+      "images/angular-a2ui-introduction/a2ui-04-cards.c17a976adb560e83.png",
+      "images/angular-a2ui-introduction/a2ui-05-progress.9e5a1156f96f7314.png",
+      "images/angular-a2ui-introduction/a2ui-06-action.0c0c76736c7e07a6.png",
+      "images/angular-a2ui-introduction/a2ui-07-styled.204cca87c1d13fa9.png",
+      "images/angular-a2ui-introduction/a2ui-08-double-click.03ff80dcf95362e8.png",
+      "images/angular-a2ui-introduction/a2ui-09-custom.a22aa22b495dc0b8.png"
+    ]
   }
 }
