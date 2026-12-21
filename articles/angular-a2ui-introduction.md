@@ -5,8 +5,7 @@ topics:
   - 'angular'
   - 'ai'
   - 'ui'
-  - 'angular cli'
-  - 'typescript'
+  - 'a2ui'
 published: true
 source: 'https://app.notion.com/p/Angular-A2UI-Generative-UI-43d3521b014a80a99cefc8cb22734514'
 type: 'tech'
