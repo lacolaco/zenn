@@ -308,5 +308,17 @@
       "images/angular-a2ui-introduction/a2ui-08-double-click.03ff80dcf95362e8.png",
       "images/angular-a2ui-introduction/a2ui-09-custom.a22aa22b495dc0b8.png"
     ]
+  },
+  "4403521b-014a-8019-a45e-e89e9da1e1c5": {
+    "lastModified": "2026-12-24T14:07:00.000Z",
+    "filePath": "articles/angular-storybook-in-2026.md",
+    "imagePaths": [
+      "images/angular-storybook-in-2026/storybook-a1-init.88a1edeaa6de4751.png",
+      "images/angular-storybook-in-2026/storybook-b3-docs.60fa21708913b3bf.png",
+      "images/angular-storybook-in-2026/storybook-c3-play.a9ef8cf7af25d785.png",
+      "images/angular-storybook-in-2026/storybook-c6-cart.f5d3f37cc82d210e.png",
+      "images/angular-storybook-in-2026/storybook-d4-diff.031b07389aa06ffa.png",
+      "images/angular-storybook-in-2026/storybook-e3-review.1b86e9453589611b.png"
+    ]
   }
 }
