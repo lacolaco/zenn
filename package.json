@@ -7,13 +7,20 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "start": "zenn"
+    "start": "zenn",
+    "cms:sync": "node tools/cms-sync/main.ts",
+    "test": "node --test \"tools/**/*.test.ts\"",
+    "typecheck": "tsc"
   },
   "engines": {
     "node": "^26.0.0"
   },
   "devDependencies": {
-    "zenn-cli": "^0.5.0"
+    "@types/node": "^26.6.12",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "zenn-cli": "^0.5.0",
+    "zod": "^4.6.7"
   },
   "packageManager": "pnpm@12.30.1"
 }
