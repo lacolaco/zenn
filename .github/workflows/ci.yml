@@ -4,7 +4,7 @@ name: CI
 #
 # フロー:
 #   ┌─ classify ─→ code-review    (needs: classify)
-#   ├─ CI jobs (なし — content-only repo のため)
+#   ├─ test (tools/ の型検査と単体テスト)
 #   ├─ renovate-review (needs: classify, non-renovateコミットがなければ実行)
 #   ↓
 #   ok (alls-green gate, 唯一のrequired check)
@@ -46,6 +46,7 @@ jobs:
             content:
               - 'articles/**'
               - 'images/**'
+              - 'cms-sync.manifest.json'
               - 'notion-sync.manifest.json'
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -57,6 +58,7 @@ jobs:
               - '**'
               - '!articles/**'
               - '!images/**'
+              - '!cms-sync.manifest.json'
               - '!notion-sync.manifest.json'
 
       - name: Check for non-renovate commits
@@ -85,6 +87,25 @@ jobs:
             echo "::error::Classification failed: no code or content changes detected. Possible paths-filter issue."
             exit 1
           fi
+
+  # === CI jobs ===
+
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
 
   # === Reviews (standard interface: outputs.approved) ===
 
@@ -140,7 +161,7 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      # レビューは gh pr diff で行う。作業ツリーはベース側にして、PR が変えた .claude/ や CLAUDE.md を読み込ませない
+      # レビューは gh pr diff で行う。作業ツリーはベース側にして、PR が変えた .claude/ や AGENTS.md を読み込ませない
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
@@ -162,7 +183,7 @@ jobs:
           PROMPT: |
             このPRのコード変更をレビューしてください。
             `gh pr diff ${{ github.event.pull_request.number }}` でdiffを取得し、コードファイルの変更のみを対象にレビューを行ってください。
-            コンテンツ変更（articles/**, images/**, notion-sync.manifest.json）が含まれる場合がありますが、レビュー対象外です。
+            コンテンツ変更（articles/**, images/**, cms-sync.manifest.json, notion-sync.manifest.json）が含まれる場合がありますが、レビュー対象外です。
 
             レビュー観点:
             - コード品質とベストプラクティス
@@ -170,7 +191,7 @@ jobs:
             - パフォーマンスの考慮事項
             - セキュリティの懸念
 
-            リポジトリのCLAUDE.mdを参照し、スタイルや慣例に従ってください。
+            リポジトリのAGENTS.mdを参照し、スタイルや慣例に従ってください。
 
             結果をJSONで返してください。
             - issues が空（このPRで修正すべき問題がない）の場合のみ approved: true
@@ -230,7 +251,7 @@ jobs:
   # === Gate ===
 
   ok:
-    needs: [classify, renovate-review, code-review]
+    needs: [classify, test, renovate-review, code-review]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
